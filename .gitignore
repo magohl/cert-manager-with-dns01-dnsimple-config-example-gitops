@@ -1,0 +1,10 @@
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+*.csr
+*.der
+*.jks
+*.keystore
+*.secret.md

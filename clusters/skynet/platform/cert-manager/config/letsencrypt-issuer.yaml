@@ -1,0 +1,55 @@
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    email: magnus.ohlsson@gmail.com
+    privateKeySecretRef:
+      name: letsencrypt-staging
+    solvers:
+
+      # dnsimple
+      - selector:
+          dnsZones:
+            - "somedomain.lan"
+
+        dns01:
+          webhook:
+            groupName: acme.dnsimple.com
+            solverName: dnsimple
+            config:
+              accountID: "106901"
+              tokenSecretRef:
+                name: dnsimple-token
+                key: apitoken
+
+
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-production
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: magnus.ohlsson@gmail.com
+    privateKeySecretRef:
+      name: letsencrypt-production
+    solvers:
+      # dnsimple
+      - selector:
+          dnsZones:
+            - "somedomain.lan"
+
+        dns01:
+          webhook:
+            groupName: acme.dnsimple.com
+            solverName: dnsimple
+            config:
+              accountID: "106901"
+              tokenSecretRef:
+                name: dnsimple-token
+                key: apitoken

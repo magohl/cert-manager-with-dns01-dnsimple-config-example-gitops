@@ -1,0 +1,39 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: traefik-internal
+  namespace: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-production
+
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: test-web
+      protocol: HTTP
+      port: 8001
+
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              internal-gateway-access: "true"
+
+    - name: test-websecure
+      protocol: HTTPS
+      port: 8444
+      hostname: test.skynet.somedomain.lan
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: test-internal-tls
+
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              internal-gateway-access: "true"
+
+  

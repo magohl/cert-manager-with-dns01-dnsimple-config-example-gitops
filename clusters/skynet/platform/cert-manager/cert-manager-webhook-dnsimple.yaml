@@ -1,0 +1,52 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: cert-manager-webhook-dnsimple
+spec:
+  interval: 1h
+  url: https://puzzle.github.io/cert-manager-webhook-dnsimple
+
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cert-manager-webhook-dnsimple
+spec:
+  interval: 5m
+  chart:
+    spec:
+      chart: cert-manager-webhook-dnsimple
+      version: "0.1.13"
+      sourceRef:
+        kind: HelmRepository
+        name: cert-manager-webhook-dnsimple
+      interval: 5m
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cert-manager-webhook-dnsimple:secret-reader
+  namespace: cert-manager
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["dnsimple-token"]
+    verbs: ["get", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cert-manager-webhook-dnsimple:secret-reader
+  namespace: cert-manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cert-manager-webhook-dnsimple:secret-reader
+subjects:
+  - apiGroup: ""
+    kind: ServiceAccount
+    name: cert-manager-webhook-dnsimple
+    namespace: cert-manager

@@ -1,0 +1,32 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: traefik-external
+  namespace: traefik
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: test-web
+      protocol: HTTP
+      port: 8000
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              external-gateway-access: "true"
+
+    # - name: test-websecure
+    #   protocol: HTTP
+    #   port: 8443
+    #   tls:
+    #     mode: Terminate
+    #     certificateRefs:
+    #       - name: test-external-tls
+
+    #   allowedRoutes:
+    #     namespaces:
+    #       from: Selector
+    #       selector:
+    #         matchLabels:
+    #           external-gateway-access: "true"
